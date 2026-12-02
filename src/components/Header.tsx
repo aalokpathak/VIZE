@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { canShareFiles, copyImage, downloadImage, resetEverything, shareImage, shareLink } from '../lib/actions';
 import { useDesign } from '../store';
-import { IconCopy, IconDownload, IconLink, IconReset, IconShare } from './icons';
+import { IconCollage, IconCopy, IconDownload, IconLink, IconReset, IconShare } from './icons';
 import { Logo } from './Logo';
 
 export function Header() {
@@ -13,9 +13,15 @@ export function Header() {
   return (
     <header className="topbar">
       <button type="button" className="brand" onClick={resetEverything} title="Start fresh (resets everything)">
-        <Logo height={30} />
+        <Logo height={30} className="logo-full" />
+        <Logo height={30} wordmark={false} className="logo-mark" />
         <span className="tagline">thought → image</span>
       </button>
+
+      <a className="btn nav-collage" href="/collage" title="Open the collage maker">
+        <IconCollage />
+        <span>Collage maker</span>
+      </a>
 
       <div className="topbar-actions">
         <button type="button" className="btn ghost" onClick={resetEverything} title="Reset all settings and text">

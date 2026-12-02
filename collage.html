@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0b10">
+<meta name="description" content="Make photo collages: smart grids, uncropped layouts, freeform, and photos packed into hearts, stars, words or your own shape.">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<title>Collage maker · VIZE</title>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/" title="Back to VIZE">
+    <svg class="logo" viewBox="0 0 196 64" role="img" aria-label="VIZE">
+      <defs><linearGradient id="vg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#7C5CFF"/><stop offset=".55" stop-color="#FF3D8B"/><stop offset="1" stop-color="#FFA53C"/></linearGradient></defs>
+      <rect width="64" height="64" rx="16" fill="url(#vg)"/>
+      <path d="M14 22 L28 48 L42 22" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M51 7 Q52.2 12.8 58 14 Q52.2 15.2 51 21 Q49.8 15.2 44 14 Q49.8 12.8 51 7Z" fill="#fff"/>
+      <g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M82 19 L94 45 L106 19"/><path d="M118 19 V45"/><path d="M130 19 H152 L130 45 H152"/><path d="M186 19 H166 V45 H186 M166 32 H181"/></g>
+    </svg>
+    <span class="sep" aria-hidden="true"></span>
+    <h1>Collage maker</h1>
+  </a>
+  <div class="tools">
+    <button data-act="undo" id="undoB" title="Undo (Ctrl/⌘+Z)"><svg class="ic" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span class="hide-s">Undo</span></button>
+    <button data-act="redo" id="redoB" title="Redo (Ctrl/⌘+Shift+Z)"><svg class="ic" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></svg><span class="hide-s">Redo</span></button>
+    <label class="btn" for="file"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add photos</label>
+    <button data-act="addText"><svg class="ic" viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>Add text</button>
+    <button data-act="export" class="primary"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>Export</button>
+  </div>
+  <input type="file" id="file" accept="image/*" multiple hidden>
+  <input type="file" id="rep" accept="image/*" hidden>
+  <input type="file" id="maskFile" accept="image/*" hidden>
+</header>
+
+<main class="app">
+  <section class="work">
+    <div class="stage" id="stage">
+      <canvas id="cv" aria-label="Collage canvas"></canvas>
+      <label class="empty" id="empty" for="file" hidden><b>Drop photos here</b><span>Or click to choose from your files. You can also paste images with Ctrl/⌘+V.</span><span class="btn primary">Choose photos</span></label>
+    </div>
+    <div class="meta"><span id="info"></span><span class="note" id="snote" hidden>Sample photos shown; your own replace them. <button data-act="clearSamples">Clear samples</button></span></div>
+    <div class="strip" id="strip" aria-label="Photos in collage, drag to reorder"></div>
+  </section>
+
+  <aside class="panel">
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="layout" aria-selected="true">Layout</button>
+      <button role="tab" data-tab="canvas" aria-selected="false">Size</button>
+      <button role="tab" data-tab="style" aria-selected="false">Style</button>
+      <button role="tab" data-tab="edit" aria-selected="false">Edit</button>
+    </div>
+
+    <div class="pane" id="p-layout">
+      <div class="seg" id="modeSeg"><button data-mode="grid">Grid</button><button data-mode="justify">No-crop</button><button data-mode="shape">Shape</button><button data-mode="free">Freeform</button></div>
+      <p class="hint" id="modeHint"></p>
+      <div id="o-grid">
+        <h3>Layouts for <span id="nPh">0</span> photos</h3>
+        <div class="lays" id="lays"></div>
+        <div class="btns"><button data-act="smart" class="primary">Smart fit</button><button data-act="shuffle">Shuffle</button><button data-act="even">Even sizes</button></div>
+        <label class="chk"><input type="checkbox" data-s="prop"> Size cells by each photo's shape</label>
+        <h3>Photos in cells</h3>
+        <div class="seg" id="fitAll"><button data-fitall="cover">Fill (crop)</button><button data-fitall="contain">Fit whole</button><button data-fitall="blur">Fit + blur</button></div>
+        <p class="hint">Drag a photo to reposition it inside its cell; drag it onto another cell to swap. Drag the gaps between rows or columns to resize them.</p>
+      </div>
+      <div id="o-just">
+        <h3>Arrange whole photos</h3>
+        <div class="seg" id="jstyle"><button data-js="rows">Equal height</button><button data-js="cols">Equal width</button><button data-js="uniform">Same size</button></div>
+        <label class="lbl">Position the block</label>
+        <div class="seg" id="jalign"><button data-ja="start">Start</button><button data-ja="center">Center</button><button data-ja="end">End</button></div>
+        <div class="btns"><button data-act="shuffle">Shuffle order</button></div>
+      </div>
+      <div id="o-shape">
+        <h3>Pick a shape</h3>
+        <div class="shapes" id="shapes"></div>
+        <div id="shTextW"><label class="lbl" for="shText">Word or letter</label><input type="text" id="shText" data-sh="text" maxlength="12" autocomplete="off"><p class="hint">Short words and single letters work best; longer words break onto lines to fit the canvas.</p></div>
+        <div id="shUpW"><button data-act="maskPick" class="wide">Upload your own shape</button><p class="hint">Use a transparent PNG, or a dark shape on a light background (PNG, JPG or SVG).</p></div>
+        <label class="chk"><input type="checkbox" data-sh="stretch"> Stretch the shape to fill the canvas</label>
+        <label class="chk"><input type="checkbox" data-sh="backdrop"> Colour the shape behind the photos</label>
+        <div class="rowc" id="shColW"><input type="color" data-sh="bcol" aria-label="Shape colour"><span class="hint" style="margin:0">Shape colour</span></div>
+        <label class="chk" id="shOutW"><input type="checkbox" data-sh="outline"> Show the outline while editing (not exported)</label>
+        <div class="btns"><button data-act="shuffle">Shuffle order</button></div>
+        <p class="hint">Every photo stays whole and uncropped: VIZE finds the largest size that still fits them all inside the shape. Shapes read best with 8 or more photos; use Gap to control the spacing.</p>
+      </div>
+      <div id="o-free">
+        <div class="btns"><button data-act="arrange">Arrange neatly</button><button data-act="scatter">Scatter as prints</button><button data-act="shuffle">Shuffle</button></div>
+        <p class="hint">Drag to move (it snaps to edges and centres). Drag corners to resize, Shift for free resize. Use the top handle to rotate. Alt-drag moves the photo inside its frame. Shift-click selects several to align them.</p>
+      </div>
+    </div>
+
+    <div class="pane" id="p-canvas" hidden>
+      <h3>Canvas size</h3>
+      <div class="presets" id="presets"></div>
+      <div id="slidesW" class="rowc" style="margin-top:10px"><label class="lbl" for="slides" style="margin:0">Carousel slides</label><select id="slides" style="width:auto"><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+      <h3>Custom size</h3>
+      <div class="rowc"><input type="number" id="cw" min="100" max="6000" aria-label="Width in pixels" style="width:96px"><span>×</span><input type="number" id="ch" min="100" max="6000" aria-label="Height in pixels" style="width:96px"><button data-act="custom">Apply</button></div>
+      <h3>Guides (not exported)</h3>
+      <label class="chk"><input type="checkbox" data-v="safe"> Story safe zones (top and bottom UI)</label>
+      <label class="chk"><input type="checkbox" data-v="g34"> Profile grid crop (3:4 thumbnail)</label>
+    </div>
+
+    <div class="pane" id="p-style" hidden>
+      <h3>Spacing</h3>
+      <label class="rng"><span>Gap between photos<output data-o="gap"></output></span><input type="range" data-s="gap" min="0" max="80"></label>
+      <label class="rng"><span>Outer margin<output data-o="pad"></output></span><input type="range" data-s="pad" min="0" max="120"></label>
+      <label class="rng"><span>Corner radius<output data-o="radius"></output></span><input type="range" data-s="radius" min="0" max="200"></label>
+      <h3>Frame</h3>
+      <div class="rowc"><label class="rng"><span>Border<output data-o="border"></output></span><input type="range" data-s="border" min="0" max="60"></label><input type="color" data-s="bcol" aria-label="Border colour"></div>
+      <label class="chk"><input type="checkbox" data-s="shadow"> Drop shadow under photos</label>
+      <h3>Background</h3>
+      <div class="seg" id="bgSeg"><button data-bgt="solid">Colour</button><button data-bgt="grad">Gradient</button><button data-bgt="blur">Photo blur</button><button data-bgt="none">None</button></div>
+      <div id="bgSolid"><div class="sw" id="swatches"></div><div class="rowc" style="margin-top:10px"><input type="color" data-bg="c1" aria-label="Background colour"><span class="hint" style="margin:0">Any colour</span></div></div>
+      <div id="bgGrad"><div class="sw" id="grads"></div><label class="rng"><span>Angle<output data-o="ang"></output></span><input type="range" data-bg="ang" min="0" max="360"></label></div>
+      <p class="hint" id="bgNote"></p>
+    </div>
+
+    <div class="pane" id="p-edit" hidden></div>
+  </aside>
+</main>
+
+<div class="modal" id="xm" hidden>
+  <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="xmT">
+    <h2 id="xmT">Export collage</h2>
+    <p class="hint" style="margin-top:0">Rendered at full resolution; guides and selection outlines are left out.</p>
+    <label class="lbl">Format</label>
+    <div class="seg" id="xfmt"><button data-xf="png">PNG</button><button data-xf="jpeg">JPG</button><button data-xf="webp">WebP</button></div>
+    <label class="rng" id="xqw"><span>Quality<output id="xqo">92%</output></span><input type="range" id="xq" min="50" max="100" value="92"></label>
+    <label class="lbl">Scale</label>
+    <div class="seg" id="xsc"><button data-xs="1">1×</button><button data-xs="1.5">1.5×</button><button data-xs="2">2×</button></div>
+    <p class="xdim" id="xdim"></p>
+    <label class="chk" id="xsplitW"><input type="checkbox" id="xsplit" checked> Save each slide as its own image</label>
+    <label class="lbl" for="xname">File name</label><input type="text" id="xname" value="collage">
+    <p class="hint" id="xnote"></p>
+    <div class="btns"><button data-act="xclose">Cancel</button><button data-act="copy">Copy image</button><button data-act="save" class="primary" id="saveB">Save</button></div>
+  </div>
+</div>
+<div class="drop" id="drop" hidden>Drop to add photos</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script type="module" src="/src/collage/main.js"></script>
+</body>
+</html>

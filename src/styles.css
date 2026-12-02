@@ -116,10 +116,32 @@ button {
 .brand svg {
   transition: transform 0.15s;
 }
+.logo-mark {
+  display: none;
+}
 .tagline {
   font-size: 12px;
   color: var(--muted);
   letter-spacing: 0.02em;
+}
+
+/* Link to the collage maker page */
+.nav-collage {
+  margin-right: auto;
+  color: var(--text);
+  text-decoration: none;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--surface-2), var(--surface-2)) padding-box,
+    var(--brand) border-box;
+}
+.nav-collage svg {
+  color: var(--brand-2);
+}
+.nav-collage:hover {
+  background:
+    linear-gradient(var(--surface-3), var(--surface-3)) padding-box,
+    var(--brand) border-box;
 }
 
 .topbar-actions {
@@ -1270,6 +1292,18 @@ textarea.input {
 }
 
 @media (max-width: 560px) {
+  .logo-full {
+    display: none;
+  }
+  .logo-mark {
+    display: block !important;
+  }
+  .topbar {
+    gap: 6px;
+  }
+  .topbar-actions {
+    gap: 5px;
+  }
   .btn span,
   .hide-sm {
     display: none;
@@ -1284,6 +1318,12 @@ textarea.input {
     grid-template-columns: repeat(3, 1fr);
   }
   .stage-meta .dot {
+    display: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .save-group select {
     display: none;
   }
 }

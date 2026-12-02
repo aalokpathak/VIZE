@@ -4,10 +4,11 @@ interface LogoProps {
   /** Show the VIZE wordmark next to the mark */
   wordmark?: boolean;
   height?: number;
+  className?: string;
 }
 
 /** VIZE brand mark: a gradient tile with a "V" and a spark of thought, plus a stroked wordmark. */
-export function Logo({ wordmark = true, height = 32 }: LogoProps) {
+export function Logo({ wordmark = true, height = 32, className }: LogoProps) {
   const id = useId().replace(/:/g, '');
   const width = wordmark ? (height * 196) / 64 : height;
   return (
@@ -17,6 +18,7 @@ export function Logo({ wordmark = true, height = 32 }: LogoProps) {
       height={height}
       role="img"
       aria-label="VIZE"
+      className={className}
     >
       <defs>
         <linearGradient id={`${id}g`} x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">

@@ -67,6 +67,9 @@ export const IconVAlign = ({ kind, ...p }: P & { kind: 'top' | 'center' | 'botto
     </svg>
   );
 };
+export const IconCollage = (p: P) => (
+  <svg {...base(p)}><rect x="3" y="3" width="8" height="10" rx="1.5" /><rect x="13" y="3" width="8" height="6" rx="1.5" /><rect x="13" y="11" width="8" height="10" rx="1.5" /><rect x="3" y="15" width="8" height="6" rx="1.5" /></svg>
+);
 export const IconLink = (p: P) => (
   <svg {...base(p)}><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" /><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" /></svg>
 );

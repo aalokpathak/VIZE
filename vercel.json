@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": true,
   "rewrites": [{ "source": "/s/:id", "destination": "/api/share?id=:id" }],
   "functions": {
     "api/render.ts": {

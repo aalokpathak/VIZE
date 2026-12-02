@@ -10,6 +10,8 @@ Designing happens entirely in your browser, and your current design is saved loc
 
 ## Features
 
+VIZE has two tools: the **text-to-image editor** (the home page) and a **collage maker** at `/collage`, opened from the **Collage maker** button in the top bar.
+
 ### Canvas
 - **5 sizes:** Story / Reel 9:16 (1080 × 1920), Portrait Post 4:5 (1080 × 1350), Square 1:1 (1080 × 1080), Pinterest Pin 2:3 (1000 × 1500) and Landscape 16:9 (1920 × 1080).
 - **51 themes** in three groups:
@@ -63,11 +65,28 @@ Every change can be undone, and your language (English, Hindi, Hinglish…) and 
 - **Reset**, or clicking the **VIZE logo**, clears every setting and text box, like reloading a fresh page. An **Undo** button appears in case you didn't mean it.
 - **Responsive:** works on phones as well as desktops.
 
+## Collage maker
+
+A separate page dedicated to photo collages, with four layout modes:
+
+- **Grid** arranges photos in a tidy grid. Smart fit picks the layout that crops your photos the least. You can drag the gaps to resize rows and columns, and drag a photo onto another to swap them.
+- **No-crop** shows every photo whole, in rows of equal height, columns of equal width, or same-size boxes.
+- **Shape** packs your photos into a shape: a heart, circle, star, hexagon, diamond or triangle, any **word or letter**, or **your own silhouette** (a transparent PNG, or a dark shape on a light background).
+  - Every photo stays whole and uncropped.
+  - VIZE finds the largest photo size that still fits them all, using justified rows that hug the shape's edges.
+  - Words break onto lines automatically to suit the canvas.
+  - You can colour the shape behind the photos.
+- **Freeform** places photos anywhere, so you can move, resize, rotate, layer and align them.
+
+It also has canvas presets (Instagram, Story, carousel, Pinterest, YouTube, A4 print…), gaps, margins, rounded corners, borders, shadows, colour, gradient or blurred-photo backgrounds, text captions, and per-photo looks and adjustments. You can undo and redo, and export PNG/JPG/WebP at up to 2×.
+
+Photos never leave your device: the collage is built entirely in the browser.
+
 ## Tech stack
 
 | | |
 |---|---|
-| UI | [React 19](https://react.dev) + TypeScript |
+| UI | [React 19](https://react.dev) + TypeScript (editor); plain JavaScript module (collage maker) |
 | Build tool | [Vite](https://vite.dev) |
 | State | [Zustand](https://zustand.docs.pmnd.rs) (with localStorage persistence) |
 | Fonts | [Fontsource](https://fontsource.org): self-hosted, loaded only when used |
@@ -141,11 +160,13 @@ Then open http://localhost:5173. The dev server also runs the `api/` functions, 
 2. Vercel detects **Vite** automatically: the build command is `npm run build` and the output directory is `dist`.
 3. Click **Deploy**.
 
-The functions in `api/` and the settings in [`vercel.json`](vercel.json) (rewrites, caching, security headers, function limits) are picked up automatically. No environment variables are required. Add them later to switch on [the optional features](#optional-features).
+The functions in `api/` and the settings in [`vercel.json`](vercel.json) are picked up automatically. Those settings cover rewrites, clean URLs (so `/collage` serves the collage page), caching, security headers and function limits. No environment variables are required. Add them later to switch on [the optional features](#optional-features).
 
 ## Project structure
 
 ```
+index.html             editor page
+collage.html           collage maker page
 api/                   serverless functions (Vercel)
   share.ts             /s/<link>: link-preview tags, then opens the editor
   og.ts                link-preview image
@@ -160,6 +181,9 @@ public/
   favicon.svg          app icon
   logo.svg             full logo with wordmark
 src/
+  collage/
+    main.js            collage maker: layouts, shape packing, editing, export
+    collage.css        collage maker styles
   main.tsx             entry point, global font & style imports
   App.tsx              app shell, tabs, keyboard shortcuts
   store.ts             design state (persisted) + render stats

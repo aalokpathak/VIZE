@@ -21,6 +21,12 @@ export function vercelApi(): Plugin {
 
       server.middlewares.use(async (req, res, next) => {
         let url = req.url ?? '/';
+        // Clean URL for the collage page, like Vercel's cleanUrls
+        const clean = /^\/collage(?=[?#]|$)/.exec(url);
+        if (clean) {
+          req.url = url.replace(clean[0], '/collage.html');
+          return next();
+        }
         const share = /^\/s\/([^/?#]+)/.exec(url);
         if (share) url = `/api/share?id=${share[1]}`; // same rewrite as vercel.json
 
